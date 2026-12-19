@@ -1096,17 +1096,21 @@
       const CLASS_BECA = 'Candidato a Beca del 10% ($600 MXN)';
       const CLASS_COMPLETO = 'Pago completo ($6,000 MXN)';
 
-      const isCloudConfigured = Boolean(
-        window.supabase &&
-        CLOUD_CONFIG.SUPABASE_URL.startsWith('https://') &&
-        !CLOUD_CONFIG.SUPABASE_URL.includes('TU_SUPABASE') &&
-        CLOUD_CONFIG.SUPABASE_ANON_KEY.length > 20 &&
-        !CLOUD_CONFIG.SUPABASE_ANON_KEY.includes('TU_SUPABASE')
-      );
+      const cloudCfg = window.CLOUD_CONFIG || (typeof CLOUD_CONFIG !== 'undefined' ? CLOUD_CONFIG : null);
+const isCloudConfigured = Boolean(
+  window.supabase &&
+  cloudCfg &&
+  typeof cloudCfg.SUPABASE_URL === 'string' &&
+  cloudCfg.SUPABASE_URL.startsWith('https://') &&
+  !cloudCfg.SUPABASE_URL.includes('TU_SUPABASE') &&
+  typeof cloudCfg.SUPABASE_ANON_KEY === 'string' &&
+  cloudCfg.SUPABASE_ANON_KEY.length > 20 &&
+  !cloudCfg.SUPABASE_ANON_KEY.includes('TU_SUPABASE')
+);
 
-      const supabaseClient = isCloudConfigured
-        ? window.supabase.createClient(CLOUD_CONFIG.SUPABASE_URL, CLOUD_CONFIG.SUPABASE_ANON_KEY)
-        : null;
+const supabaseClient = isCloudConfigured
+  ? (window.nexoSupabase || window.supabase.createClient(cloudCfg.SUPABASE_URL, cloudCfg.SUPABASE_ANON_KEY))
+  : null;
 
       let cachedCases = [];
 
